@@ -63,3 +63,20 @@ infrequent and was not observed, so the session key remains out of reach.
 Interpreter with `CAP_NET_RAW`/`CAP_NET_ADMIN`; nftables via `libnftables`.
 Companion tooling lives in the `ha-yoosee` fork (`iotvideo/`): MITM, snapshot
 MJPEG server, calling watcher.
+
+## UPDATE: live video is plaintext on the cloud-recording path
+
+Beyond snapshots, the camera uploads **live/recording video as plaintext MPEG-TS**
+to Alibaba OSS (`vc-…-n03.cloudlinks.cn`, `PUT /<sha256>/<ts>.ts`,
+`Content-Type: application/octet-stream`). Bodies are unencrypted TS (0x47 sync @
+188B, PAT/PMT, H.264 640x360 + AAC). The TLS MITM exposes them with **no content
+key**; reassembling in order yields continuous live video+audio (verified with
+ffprobe / concatenated MP4).
+
+So there are two media paths:
+- **P2P live** (app live view): gute mode 2/3, session-key encrypted — not MITM-exposable.
+- **Cloud recording/upload**: plaintext TS over TLS — MITM-exposable, no key.
+
+This answers camera-uploads.md open item 2 for the upload direction: the camera
+sends plaintext TS; the server does the HLS AES segmentation for app playback.
+Companion tooling (HLS server / RTSP feeder) lives in the ha-yoosee fork `iotvideo/`.
