@@ -77,3 +77,18 @@ Target: own Yoosee/Gwell camera, device id `7068931554`, terminal/cloud id
 Status: **blocked on the P2P access token / session key.** Plaintext cloud-upload
 path works but is bursty; continuous live requires either the session key (this
 doc) or enabling the camera's RTSP from the app.
+
+## 7. GetServiceList is P2P-tunnelled (token NOT MITM-exposable)
+
+`list.iotvideo.cloudlinks.cn` resolves to **43.157.0.206** — the same host that
+exchanges `0x7E` gute frames with the camera on **UDP :8000**. So the service
+discovery (which carries `token=`) rides the *encrypted* P2P gute channel
+(HTTP-over-P2P), not plain HTTPS. The TLS MITM therefore never sees the P2P
+token. Confirmed: forcing a re-bootstrap (block relay UDP) produced only
+COS/OSS uploads, no cleartext GetServiceList/token refresh.
+
+**Conclusion:** the P2P token / session key cannot be obtained by transport MITM
+alone. Decryption requires either (a) the device password via the untraced
+LAN-password path, (b) a cloud account login (user access token), or (c) physical
+firmware extraction. Transport interception yields only the bursty plaintext
+cloud-upload media (snapshots/.ts).
