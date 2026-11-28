@@ -31,7 +31,7 @@ total = (frame[3] << 3) | (frame[2] & 7)
 Matched 5066/5246 captured datagrams (96.6%); the rest are fragmented/multi-frame.
 Byte 0 is usually `0xC0`, byte 1 a type/flags nibble
 (`0x10,0x20,0x30,0x70,0x90,0xA0,0xB0,0xF0`). The inner payload carries control
-records or an embedded `gute` frame / KCP segment. Decoder: `spike/iotvideo_relay.py`.
+records or an embedded `gute` frame / KCP segment. Decoder: `tools/iotvideo_relay.py`.
 
 ### Cloud snapshots are plaintext (answers camera-uploads.md open item 1, in part)
 
